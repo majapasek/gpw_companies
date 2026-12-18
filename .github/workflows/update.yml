@@ -1,8 +1,7 @@
-name: Aktualizacja danych GPW
+name: Aktualizacja danych GPW i NBP
 
 on:
   schedule:
-    # 0 19 * * 1-5 -> minuta 0, godzina 19:00 UTC (20:00 w Polsce zimą), od poniedziałku (1) do piątku (5)
     - cron: '0 19 * * 1-5'
   workflow_dispatch:
 
@@ -23,14 +22,16 @@ jobs:
           python-version: '3.11'
 
       - name: Instalacja bibliotek
-        run: pip install pandas yfinance openpyxl
+        run: pip install pandas yfinance openpyxl requests
 
-      - name: Uruchomienie skryptu aktualizującego
-        run: python update_gpw.py
+      - name: Uruchomienie skryptów aktualizujących
+        run: |
+          python update_gpw.py
+          python update_nbp.py
 
-      - name: Zapisanie zaktualizowanego pliku Excela
+      - name: Zapisanie zaktualizowanych plików Excela
         run: |
           git config --local user.email "github-actions[bot]@https://github.com"
           git config --local user.name "github-actions[bot]"
-          git add gpw_companies.xlsx
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Aktualizacja sesji GPW" && git push)
+          git add gpw_companies.xlsx nbp_rates.xlsx
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Aktualizacja danych GPW i NBP" && git push)
